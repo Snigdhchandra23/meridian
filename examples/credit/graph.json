@@ -1,0 +1,152 @@
+{
+  "name": "credit-roadmap",
+  "version": "2",
+  "description": "Example only. What a person can do to improve a credit profile. The Meridian core knows nothing about credit; this file is the only place the domain appears. Shows effects (clearing overdue zeroes it for later steps), requires (with high utilisation, reduce usage before a new card) and boosts (lower utilisation helps a new card).",
+  "schema": {
+    "overdue_amount": "double",
+    "card_utilisation_pct": "double",
+    "enquiries_6m": "int",
+    "has_dormant_card": "bool",
+    "active_loans": "int",
+    "has_pay_in_3": "bool"
+  },
+  "scorer": "impact / effort",
+  "settings": {
+    "max_depth": 3,
+    "beam_width": 4
+  },
+  "nodes": [
+    {
+      "id": "clear_overdue",
+      "kind": "action",
+      "entry": true,
+      "payload": {
+        "text_key": "clear_overdue"
+      },
+      "applies_when": "overdue_amount > 0",
+      "weights": {
+        "impact": 100,
+        "effort": 1
+      },
+      "effects": {
+        "overdue_amount": "0.0"
+      }
+    },
+    {
+      "id": "pay_on_time",
+      "kind": "action",
+      "entry": true,
+      "payload": {
+        "text_key": "pay_on_time"
+      },
+      "weights": {
+        "impact": 60,
+        "effort": 1
+      }
+    },
+    {
+      "id": "reduce_card_usage",
+      "kind": "action",
+      "entry": true,
+      "payload": {
+        "text_key": "reduce_card_usage"
+      },
+      "applies_when": "card_utilisation_pct > 30.0",
+      "weights": {
+        "impact": "card_utilisation_pct > 60.0 ? 80 : 50",
+        "effort": 3
+      },
+      "effects": {
+        "card_utilisation_pct": "30.0"
+      }
+    },
+    {
+      "id": "no_new_enquiries",
+      "kind": "action",
+      "entry": true,
+      "payload": {
+        "text_key": "no_new_enquiries"
+      },
+      "applies_when": "enquiries_6m >= 3",
+      "weights": {
+        "impact": 30,
+        "effort": 1
+      }
+    },
+    {
+      "id": "keep_dormant_card_alive",
+      "kind": "action",
+      "entry": true,
+      "payload": {
+        "text_key": "keep_dormant_card_alive"
+      },
+      "applies_when": "has_dormant_card",
+      "weights": {
+        "impact": 15,
+        "effort": 1
+      }
+    },
+    {
+      "id": "apply_new_card",
+      "kind": "action",
+      "payload": {
+        "text_key": "apply_new_card"
+      },
+      "applies_when": "active_loans < 3 && overdue_amount == 0.0",
+      "weights": {
+        "impact": 40,
+        "effort": 2
+      }
+    },
+    {
+      "id": "start_with_pay_in_3",
+      "kind": "action",
+      "payload": {
+        "text_key": "start_with_pay_in_3"
+      },
+      "applies_when": "!has_pay_in_3",
+      "weights": {
+        "impact": 25,
+        "effort": 1
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": "clear_overdue",
+      "to": "apply_new_card",
+      "type": "next",
+      "when": "enquiries_6m < 3",
+      "weight": 0.8
+    },
+    {
+      "from": "pay_on_time",
+      "to": "apply_new_card",
+      "type": "next",
+      "weight": 0.8
+    },
+    {
+      "from": "pay_on_time",
+      "to": "start_with_pay_in_3",
+      "type": "next"
+    },
+    {
+      "from": "reduce_card_usage",
+      "to": "apply_new_card",
+      "type": "next",
+      "weight": 0.9
+    },
+    {
+      "from": "reduce_card_usage",
+      "to": "apply_new_card",
+      "type": "boosts",
+      "weight": 1.25
+    },
+    {
+      "from": "reduce_card_usage",
+      "to": "apply_new_card",
+      "type": "requires",
+      "when": "card_utilisation_pct > 60.0"
+    }
+  ]
+}

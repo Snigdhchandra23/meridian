@@ -1,0 +1,10 @@
+{
+  "graph": "credit-roadmap",
+  "name": "enquiry-focus",
+  "version": "1",
+  "overrides": {
+    "no_new_enquiries": {
+      "impact": 150
+    }
+  }
+}

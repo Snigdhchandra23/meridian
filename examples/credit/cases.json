@@ -1,0 +1,126 @@
+[
+  {
+    "name": "overdue_heavy_user_clears_overdue_first",
+    "facts": {
+      "overdue_amount": 5000,
+      "card_utilisation_pct": 80,
+      "enquiries_6m": 4,
+      "has_dormant_card": false,
+      "active_loans": 1,
+      "has_pay_in_3": false
+    },
+    "expect": {
+      "next": [
+        "clear_overdue",
+        "pay_on_time",
+        "no_new_enquiries",
+        "reduce_card_usage"
+      ],
+      "absent": [
+        "apply_new_card",
+        "keep_dormant_card_alive"
+      ],
+      "paths": [
+        [
+          "pay_on_time",
+          "start_with_pay_in_3"
+        ]
+      ]
+    }
+  },
+  {
+    "name": "clean_user_gets_new_card_path",
+    "facts": {
+      "overdue_amount": 0,
+      "card_utilisation_pct": 10,
+      "enquiries_6m": 0,
+      "has_dormant_card": true,
+      "active_loans": 1,
+      "has_pay_in_3": true
+    },
+    "expect": {
+      "next": [
+        "pay_on_time",
+        "keep_dormant_card_alive"
+      ],
+      "absent": [
+        "clear_overdue",
+        "reduce_card_usage",
+        "no_new_enquiries",
+        "start_with_pay_in_3"
+      ],
+      "paths": [
+        [
+          "pay_on_time",
+          "apply_new_card"
+        ]
+      ]
+    }
+  },
+  {
+    "name": "overdue_with_few_enquiries_unlocks_new_card_after_clearing",
+    "facts": {
+      "overdue_amount": 900,
+      "card_utilisation_pct": 20,
+      "enquiries_6m": 1,
+      "has_dormant_card": false,
+      "active_loans": 2,
+      "has_pay_in_3": true
+    },
+    "expect": {
+      "next": [
+        "clear_overdue",
+        "pay_on_time"
+      ],
+      "paths": [
+        [
+          "clear_overdue",
+          "apply_new_card"
+        ]
+      ]
+    }
+  },
+  {
+    "name": "too_many_loans_blocks_new_card",
+    "facts": {
+      "overdue_amount": 0,
+      "card_utilisation_pct": 10,
+      "enquiries_6m": 0,
+      "has_dormant_card": false,
+      "active_loans": 3,
+      "has_pay_in_3": true
+    },
+    "expect": {
+      "absent": [
+        "apply_new_card"
+      ]
+    }
+  },
+  {
+    "name": "high_utilisation_must_reduce_usage_before_new_card",
+    "facts": {
+      "overdue_amount": 0,
+      "card_utilisation_pct": 80,
+      "enquiries_6m": 0,
+      "has_dormant_card": false,
+      "active_loans": 1,
+      "has_pay_in_3": true
+    },
+    "expect": {
+      "next": [
+        "pay_on_time",
+        "reduce_card_usage"
+      ],
+      "paths": [
+        [
+          "reduce_card_usage",
+          "apply_new_card"
+        ]
+      ],
+      "absent": [
+        "clear_overdue",
+        "no_new_enquiries"
+      ]
+    }
+  }
+]
