@@ -467,10 +467,12 @@ func (e *Engine) Evaluate(ctx context.Context, facts map[string]any) (*Result, e
 	}
 	sortTrees(forest)
 	leaves := 0
+	hasNaN := false
 	var mark func(ts []*TreeNode)
 	mark = func(ts []*TreeNode) {
 		for _, t := range ts {
 			r.trNode[t.ID].Reached = true
+			hasNaN = hasNaN || math.IsNaN(t.PathScore)
 			if len(t.Children) == 0 {
 				leaves++
 			} else {
@@ -487,7 +489,7 @@ func (e *Engine) Evaluate(ctx context.Context, facts map[string]any) (*Result, e
 		WeightSet:  e.ws,
 		InputsHash: inputs,
 		Forest:     forest,
-		Paths:      e.collectPaths(forest, leaves),
+		Paths:      e.collectPaths(forest, leaves, hasNaN),
 	}
 	for _, t := range forest {
 		res.Next = append(res.Next, NodeRef{ID: t.ID, Score: t.Score, Best: t.Best})

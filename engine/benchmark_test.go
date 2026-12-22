@@ -88,6 +88,15 @@ func BenchmarkEvaluate(b *testing.B) {
 			benchmarkEvaluate(b, doc, map[string]any{"x": 1})
 		})
 	}
+
+	// A flat graph where the limit drops one path.
+	b.Run("KeepMost", func(b *testing.B) {
+		doc := &graph.Document{Name: "flat", Version: "1", Settings: graph.Settings{MaxPaths: 999}}
+		for i := range 1000 {
+			doc.Nodes = append(doc.Nodes, nd(fmt.Sprintf("n%04d", i), true, "1"))
+		}
+		benchmarkEvaluate(b, doc, nil)
+	})
 }
 
 func benchmarkEvaluate(b *testing.B, doc *graph.Document, facts map[string]any) {

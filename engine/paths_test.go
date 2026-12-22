@@ -1,9 +1,12 @@
 package engine_test
 
 import (
+	"cmp"
+	"fmt"
 	"reflect"
 	"slices"
 	"sort"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -49,10 +52,14 @@ func TestRankedPathsMatchExhaustive(t *testing.T) {
 		},
 		Edges: []graph.Edge{next("high", "low"), next("a", "b"), next("mid", "end")},
 	}
+	// Enough extra leaves for small limits to discard most of them.
+	for i := range 28 {
+		doc.Nodes = append(doc.Nodes, nd(fmt.Sprintf("t%02d", 27-i), true, strconv.Itoa(3+i%3)))
+	}
 	for _, agg := range []string{graph.AggSum, graph.AggMean, graph.AggMax} {
 		doc.Settings = graph.Settings{DepthDiscount: 1, MinScore: -20, Aggregate: agg}
 		var unbounded *engine.Result
-		for _, limit := range []int{100, 1, 2, 3, 4, 5} {
+		for _, limit := range []int{100, 1, 2, 3, 5, 7, 8, 9, 31, 32, 33} {
 			doc.Settings.MaxPaths = limit
 			got := eval(t, compile(t, doc), nil)
 			if unbounded == nil {
@@ -64,6 +71,37 @@ func TestRankedPathsMatchExhaustive(t *testing.T) {
 			}
 			if !reflect.DeepEqual(got.Forest, unbounded.Forest) || !reflect.DeepEqual(got.Trace, unbounded.Trace) {
 				t.Fatalf("%s limit %d changed the forest or trace", agg, limit)
+			}
+		}
+	}
+}
+
+// A finite discount can still overflow at depth two. The existing evaluator
+// returns the resulting NaN to Go callers. Keep the original leaf order.
+func TestPathOrderAfterOverflow(t *testing.T) {
+	doc := &graph.Document{
+		Name: "overflow", Version: "1",
+		Settings: graph.Settings{DepthDiscount: 1e200},
+		Nodes: []graph.Node{
+			nd("root", true, "1"), nd("middle", false, "1"),
+			nd("zero", false, "0"), nd("other", true, "20"),
+		},
+		Edges: []graph.Edge{next("root", "middle"), next("middle", "zero")},
+	}
+	for i := range 20 {
+		doc.Nodes = append(doc.Nodes, nd(fmt.Sprintf("t%02d", i), true, strconv.Itoa(i+1)))
+	}
+	for _, limit := range []int{1, 2, 5, 22} {
+		doc.Settings.MaxPaths = limit
+		r := eval(t, compile(t, doc), nil)
+		want := exhaustivePaths(r.Forest, limit)
+		if len(r.Paths) != len(want) {
+			t.Fatalf("limit %d: got %d paths, want %d", limit, len(r.Paths), len(want))
+		}
+		for i, path := range want {
+			got := r.Paths[i]
+			if !slices.Equal(got.IDs, path.IDs) || cmp.Compare(got.Score, path.Score) != 0 {
+				t.Fatalf("limit %d, path %d: got %v, want %v", limit, i, got, path)
 			}
 		}
 	}

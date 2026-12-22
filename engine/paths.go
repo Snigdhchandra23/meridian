@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"container/heap"
 	"slices"
+	"sort"
 	"strings"
 )
 
@@ -44,9 +45,6 @@ func (h *pathHeap) consider(ids []string, score float64, order, limit int) {
 	if len(*h) < limit {
 		p.IDs = slices.Clone(ids)
 		*h = append(*h, p)
-		if len(*h) == limit {
-			heap.Init(h)
-		}
 	} else if comparePaths(p, (*h)[0]) < 0 {
 		old := heap.Pop(h).(rankedPath)
 		p.IDs = append(old.IDs[:0], ids...)
@@ -54,11 +52,18 @@ func (h *pathHeap) consider(ids []string, score float64, order, limit int) {
 	}
 }
 
-func (e *Engine) collectPaths(forest []*TreeNode, leaves int) []Path {
+func (e *Engine) collectPaths(forest []*TreeNode, leaves int, hasNaN bool) []Path {
 	if leaves == 0 {
 		return nil
 	}
 	limit := e.settings.MaxPaths
+	// Traversal order is already close to ranked order, and a heap scrambles
+	// it. Unless the limit discards most leaves, sorting them all is cheaper.
+	// A NaN breaks both the subtree bound and the heap ordering, so it also
+	// needs every leaf.
+	if hasNaN || limit > leaves/4 {
+		limit = leaves
+	}
 	best := make(pathHeap, 0, min(limit, leaves))
 	var order int
 	var ids []string
@@ -76,12 +81,26 @@ func (e *Engine) collectPaths(forest []*TreeNode, leaves int) []Path {
 			} else {
 				order++
 				best.consider(ids, t.PathScore, order, limit)
+				if order == limit && limit < leaves {
+					heap.Init(&best)
+				}
 			}
 			ids = ids[:len(ids)-1]
 		}
 	}
 	walk(forest)
-	slices.SortFunc(best, comparePaths)
+	if hasNaN {
+		// Match the original stable sort, which leaves NaN where it lands.
+		sort.SliceStable(best, func(i, j int) bool {
+			if best[i].Score != best[j].Score {
+				return best[i].Score > best[j].Score
+			}
+			return best[i].key < best[j].key
+		})
+	} else {
+		slices.SortFunc(best, comparePaths)
+	}
+	best = best[:min(len(best), e.settings.MaxPaths)]
 	paths := make([]Path, len(best))
 	for i, p := range best {
 		paths[i] = p.Path
