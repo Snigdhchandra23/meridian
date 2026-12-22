@@ -2,3 +2,7 @@ creditbd.md
 .DS_Store
 *.test
 *.out
+.meridian/
+viewer/e2e/node_modules/
+viewer/e2e/shots/
+viewer/e2e/package-lock.json

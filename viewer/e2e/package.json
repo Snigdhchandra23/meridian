@@ -1,0 +1,8 @@
+{
+  "name": "meridian-viewer-e2e",
+  "private": true,
+  "description": "Optional browser test for the Meridian viewer. Run with `make e2e` from the repo root.",
+  "devDependencies": {
+    "puppeteer-core": "^24.0.0"
+  }
+}

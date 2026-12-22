@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Meridian</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header id="toolbar"></header>
+  <main id="main">
+    <aside id="left" aria-label="Facts and results"></aside>
+    <section id="stage" aria-label="Graph">
+      <svg id="canvas" class="graph" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Decision graph">
+        <defs>
+          <marker id="arrow-next" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="m-next"/></marker>
+          <marker id="arrow-requires" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="m-requires"/></marker>
+          <marker id="arrow-boosts" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="m-boosts"/></marker>
+        </defs>
+        <g id="viewport"></g>
+      </svg>
+      <div id="hint" class="hint" hidden></div>
+      <div class="legend" aria-label="Legend">
+        <span class="lg"><i class="sw sw-next"></i>next</span>
+        <span class="lg"><i class="sw sw-requires"></i>requires</span>
+        <span class="lg"><i class="sw sw-excludes"></i>excludes</span>
+        <span class="lg"><i class="sw sw-boosts"></i>boosts</span>
+        <span class="lg"><i class="dot dot-entry"></i>entry</span>
+        <span class="lg"><i class="dot dot-reached"></i>reached</span>
+        <span class="lg"><i class="dot dot-cut"></i>cut</span>
+        <span class="lg"><i class="dot dot-out"></i>pruned</span>
+      </div>
+      <div class="zoom">
+        <button id="zoom-in" title="Zoom in" aria-label="Zoom in">+</button>
+        <button id="zoom-out" title="Zoom out" aria-label="Zoom out">−</button>
+        <button id="zoom-fit" title="Fit to window" aria-label="Fit to window">⤢</button>
+      </div>
+    </section>
+    <aside id="right" aria-label="Inspector"></aside>
+  </main>
+  <section id="bottom" aria-label="Details"></section>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <script src="layout.js"></script>
+  <script src="model.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

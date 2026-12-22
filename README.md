@@ -82,3 +82,17 @@ make test-pg    # starts a pgvector Postgres in Docker and runs the pgstore test
 ## Licence
 
 Apache-2.0. See [LICENSE](LICENSE).
+
+## Viewer and editor
+
+```
+meridian serve examples/credit/graph.json
+```
+
+Opens a local page (127.0.0.1:8787) where you enter facts, see the ranked paths, "do next" list and trace on the graph, compare weight sets (`-weights file`), and edit the graph. Edits are checked live by the same compiler the engine uses; saving writes an immutable version to the store, and "Write file" updates the JSON file you started from. The server only accepts loopback connections unless you pass `-allow-remote`, and it has no authentication, so do not expose it. Use `-readonly` to disable editing.
+
+`meridian graph [-format mermaid|dot] [-facts f.json] graph.json` prints a diagram for docs.
+
+## Building graphs with an AI
+
+[USAGE.md](USAGE.md) is a self-contained guide for AI agents (and people) on how to write a graph, test it with golden cases and what the engine cannot do. Give it to an agent together with your request.
